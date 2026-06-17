@@ -1,0 +1,69 @@
+version: '3'
+
+services:
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nginxPrueba
+    ports:
+      - 5030:80
+  
+  mysql_principal:
+    container_name: MaestroP
+    image: mysql:8.0
+    ports: 
+      - 5031:3306
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=replicaP1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: replicaP1
+    volumes:
+      - master_datos:/var/lib/mysql
+
+  mysql_secundario:
+    container_name: SecundarioP
+    image: mysql:8.0
+    ports: 
+      - 5032:3306
+    command: --server-id=2 --log-bin=mysql-bin --binlog-do-db=replicaP1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: replicaP1
+    volumes:
+      - slave_datos:/var/lib/mysql
+
+  phpmyadmin:
+    container_name: phpMyAdminPrueba
+    image: phpmyadmin:latest
+    ports:
+    - 5033:80
+    environment:
+      PMA_HOSTS: "mysql_principal,mysql_secundario"
+      PMA_ARBITRARY: 1
+    
+  formulario:
+    build:
+      context: ./formulario
+      dockerfile: Dockerfile
+    container_name: Formulario1
+    ports: 
+      - 5034:5000
+
+  formulario2:
+    build:
+      context: ./formulario2
+      dockerfile: Dockerfile
+    container_name: Formulario2
+    ports: 
+      - 5035:5000
+
+volumes:
+  master_datos:
+  slave_datos:
+
+
+
+
+
+
